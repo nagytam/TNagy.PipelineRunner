@@ -117,7 +117,7 @@ internal static class Cli
               TNagy.PipelineRunner <pipeline-file> [options]
 
             Options:
-              --provider <name>     github | azure. Default: detected from the file content.
+              --provider <name>     github | azure | jenkins. Default: detected from the file content.
               --backend <name>      local | docker. Default: local.
               --image <image>       Container image for docker jobs. Default: ubuntu:24.04.
               --workspace <dir>     Repository root. Default: parent of .github/workflows, else the file's folder.

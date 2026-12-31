@@ -209,7 +209,9 @@ public sealed class ProviderRegistryTests
     {
         var catalog = RunnerCatalog.CreateDefault();
         Assert.Throws<InvalidOperationException>(() => catalog.Parse("x.yml", "a: 1"));
-        Assert.Throws<InvalidOperationException>(() => catalog.Parse("x.yml", "a: 1", "jenkins"));
+        Assert.Throws<InvalidOperationException>(() => catalog.Parse("x.yml", "a: 1", "bogus"));
+        // An explicitly named provider that cannot read the content reports its own format error.
+        Assert.Throws<FormatException>(() => catalog.Parse("x.yml", "a: 1", "jenkins"));
     }
 
     [TestMethod]
