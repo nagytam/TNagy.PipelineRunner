@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TNagy.PipelineRunner.Core/TNagy.PipelineRunner.Core.csproj" />
+    <Project Path="src/TNagy.PipelineRunner/TNagy.PipelineRunner.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TNagy.PipelineRunner.Tests/TNagy.PipelineRunner.Tests.csproj" />
+  </Folder>
+</Solution>

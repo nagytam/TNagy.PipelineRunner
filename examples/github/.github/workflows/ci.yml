@@ -1,0 +1,16 @@
+name: CI
+on: [push]
+env:
+  GREETING: hello
+jobs:
+  build:
+    steps:
+      - uses: actions/checkout@v4
+      - name: Greet
+        run: echo "$GREETING from ${{ github.workspace }}" > build-output.txt
+      - run: cat build-output.txt
+  report:
+    needs: build
+    if: ${{ always() }}
+    steps:
+      - run: echo "report for ${{ env.GREETING }}"
