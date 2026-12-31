@@ -1,0 +1,19 @@
+trigger: [main]
+variables:
+  Config: Release
+stages:
+- stage: Build
+  jobs:
+  - job: Compile
+    steps:
+    - script: echo building $(Config) > output.txt
+      displayName: Compile
+    - task: Bash@3
+      inputs:
+        targetType: inline
+        script: cat output.txt
+- stage: Test
+  jobs:
+  - job: UnitTests
+    steps:
+    - script: echo tests for $(Config)
