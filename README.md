@@ -1,8 +1,17 @@
 # TNagy.PipelineRunner
 
-Runs a CI/CD pipeline file on your machine, either directly on the host or in a Docker container.
-It reads **GitHub Actions** workflows and **Azure Pipelines** YAML files. It never contacts GitHub or
-Azure DevOps: everything is parsed and executed locally, and new CI/CD formats can be added as plugins.
+Run GitHub Actions and Azure Pipelines files on your own machine, on the host or in Docker, without contacting GitHub or Azure DevOps.
+
+TNagy.PipelineRunner parses a pipeline file, works out the job order and conditions, and executes the steps. New CI/CD formats, step handlers and execution backends can be added as plugins.
+
+## Features
+
+- Reads GitHub Actions workflows and Azure Pipelines YAML.
+- Runs jobs locally or in a Docker container (one container per job).
+- Honours job dependencies (`needs`, `dependsOn`), `if` / `condition`, and `continue-on-error`.
+- Expands `${{ }}` expressions and Azure `$(VAR)` macros.
+- Dry runs, single-job runs, and command-line variables and secrets.
+- Extensible through `IPipelineProvider`, `IStepHandler` and `IExecutionBackend`.
 
 ## Build and test
 
@@ -106,3 +115,7 @@ Two ways to register an extension:
 
 - `examples/github/.github/workflows/ci.yml`: two jobs with `needs` and `always()`.
 - `examples/azure/azure-pipelines.yml`: two stages, macros, and an inline Bash task.
+
+## License
+
+Released under the [MIT License](LICENSE).
