@@ -6,6 +6,7 @@ using TNagy.PipelineRunner.Model;
 using TNagy.PipelineRunner.Providers;
 using TNagy.PipelineRunner.Providers.AzureDevOps;
 using TNagy.PipelineRunner.Providers.GitHubActions;
+using TNagy.PipelineRunner.Providers.Jenkins;
 using TNagy.PipelineRunner.Steps;
 
 namespace TNagy.PipelineRunner.Catalog;
@@ -28,6 +29,8 @@ public sealed class RunnerCatalog
     {
         var catalog = new RunnerCatalog();
         catalog.RegisterProvider(new GitHubActionsProvider());
+        // Jenkinsfiles are recognised by their 'pipeline {' header, so this runs before the YAML formats.
+        catalog.RegisterProvider(new JenkinsProvider());
         catalog.RegisterProvider(new AzureDevOpsProvider());
         catalog.RegisterStepHandler(new ScriptStepHandler());
         catalog.RegisterStepHandler(new CheckoutStepHandler());

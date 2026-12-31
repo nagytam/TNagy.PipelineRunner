@@ -6,7 +6,7 @@ TNagy.PipelineRunner parses a pipeline file, works out the job order and conditi
 
 ## Features
 
-- Reads GitHub Actions workflows and Azure Pipelines YAML.
+- Reads GitHub Actions workflows, Azure Pipelines YAML, and declarative Jenkinsfiles.
 - Runs jobs locally or in a Docker container (one container per job).
 - Honours job dependencies (`needs`, `dependsOn`), `if` / `condition`, and `continue-on-error`.
 - Expands `${{ }}` expressions and Azure `$(VAR)` macros.
@@ -36,7 +36,7 @@ dotnet run --project src/TNagy.PipelineRunner -- examples/github/.github/workflo
 
 | Option | Meaning |
 | --- | --- |
-| `--provider github\|azure` | Parser to use. Default: detected from the file content. |
+| `--provider github\|azure\|jenkins` | Parser to use. Default: detected from the file content. |
 | `--backend local\|docker` | Where jobs run. Default: `local`. |
 | `--image <image>` | Container image for Docker jobs. Default: `ubuntu:24.04`. A `container:` in the pipeline overrides it. |
 | `--workspace <dir>` | Repository root. Default: the parent of `.github/workflows`, otherwise the pipeline file's folder. |
@@ -94,6 +94,14 @@ Pipeline file ──► IPipelineProvider ──► PipelineDefinition (provider
 - Docker needs a running daemon and the `docker` client on `PATH`. The Docker backend calls the docker CLI and does not use the Docker API.
 - The local backend runs on the host, so scripts use the host's tools and OS. Its environment is Linux-oriented (`bash` by default).
 
+### Jenkins
+
+Declarative Jenkinsfiles (`pipeline { ... }`) run through the same engine. Stages run one after another.
+Supported: `environment`, string and text `parameters` (their defaults), `agent { docker { image } }`,
+`sh` (including `sh(script: ...)` and `'''` blocks), `echo`, and `dir`.
+Scripted pipelines (`node { }`), `when`, `post`, `parallel`, `bat`, and credentials are not supported; they are
+reported as warnings or rejected with an error. Groovy interpolation such as `${env.X}` is passed to the shell unchanged.
+
 ## Extending the runner
 
 Everything an extension needs is in `TNagy.PipelineRunner.Core`. Implement one or more of these interfaces:
@@ -115,6 +123,7 @@ Two ways to register an extension:
 
 - `examples/github/.github/workflows/ci.yml`: two jobs with `needs` and `always()`.
 - `examples/azure/azure-pipelines.yml`: two stages, macros, and an inline Bash task.
+- `examples/jenkins/Jenkinsfile`: two stages with a `dir` block and a Docker agent.
 
 ## License
 
