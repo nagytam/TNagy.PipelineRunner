@@ -12,6 +12,7 @@ TNagy.PipelineRunner parses a pipeline file, works out the job order and conditi
 - Expands `${{ }}` expressions and Azure `$(VAR)` macros.
 - Dry runs, single-job runs, and command-line variables and secrets.
 - Extensible through `IPipelineProvider`, `IStepHandler` and `IExecutionBackend`.
+
 ## Build and test
 
 ```bash
