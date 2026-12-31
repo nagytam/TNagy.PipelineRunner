@@ -46,8 +46,23 @@ dotnet run --project src/TNagy.PipelineRunner -- examples/github/.github/workflo
 | `--dry-run` | Print the plan only. |
 | `--plugins <dir>` | Folder of extension assemblies. Default: `plugins` next to the executable. |
 | `--list` | List registered providers, backends and step handlers. |
+| `--verbose` | Also log debug messages. |
+| `--log-file <path>` | Also write every log event to a file as JSON lines. |
 
 Exit codes: `0` success, `1` pipeline failed, `2` usage or parse error, `130` cancelled.
+
+## Logging
+
+Logging uses [Serilog](https://serilog.net). Every job and step is logged with its status, exit code and duration,
+and the run ends with a summary of all jobs and steps. Each message carries `JobId`, `StepName` and `StepIndex`
+(and `ExitCode` for failures), so a log file can be filtered per step.
+
+- Console: one readable line per event, prefixed with the job and step.
+- `--log-file run.jsonl`: JSON lines with the structured properties, for searching or aggregating runs.
+- Script output lines are logged as `IsOutput` events.
+- Step scripts are not logged, because they may contain substituted secrets.
+
+Core has no dependency on a specific sink: `SerilogRunLogger` wraps any `ILogger`, and `IRunLogger` can be implemented for other logging systems.
 
 ## Architecture
 

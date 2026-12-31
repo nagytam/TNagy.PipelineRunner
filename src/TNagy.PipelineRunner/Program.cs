@@ -2,6 +2,10 @@ using TNagy.PipelineRunner;
 using TNagy.PipelineRunner.Catalog;
 using TNagy.PipelineRunner.Engine;
 using TNagy.PipelineRunner.Execution;
+using Serilog;
+using Serilog.Events;
+using Serilog.Formatting.Json;
+using TNagy.PipelineRunner.Logging;
 using TNagy.PipelineRunner.Model;
 
 return await Cli.RunAsync(args);
@@ -31,7 +35,8 @@ internal static class Cli
             return 0;
         }
 
-        var log = new ConsoleRunLogger();
+        using var serilog = CreateLogger(options);
+        var log = new SerilogRunLogger(serilog);
         var catalog = RunnerCatalog.CreateDefault();
         catalog.LoadPlugins(options.PluginsDirectory ?? Path.Combine(AppContext.BaseDirectory, "plugins"), log);
 
@@ -101,6 +106,21 @@ internal static class Cli
         }
     }
 
+    /// <summary>
+    /// Console output is a readable line per message. A log file, when requested, is JSON lines with the
+    /// scope properties (JobId, StepName, ExitCode, ...), so runs can be searched and aggregated.
+    /// </summary>
+    private static Serilog.Core.Logger CreateLogger(Options options)
+    {
+        var configuration = new LoggerConfiguration()
+            .MinimumLevel.Is(options.Verbose ? LogEventLevel.Debug : LogEventLevel.Information)
+            .Enrich.FromLogContext()
+            .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {JobId} {StepName} {Message:lj}{NewLine}");
+        if (options.LogFile is not null)
+            configuration.WriteTo.File(new JsonFormatter(), options.LogFile);
+        return configuration.CreateLogger();
+    }
+
     private static void PrintExtensions(RunnerCatalog catalog)
     {
         Console.WriteLine("Pipeline providers: " + string.Join(", ", catalog.Providers.Select(p => p.Name)));
@@ -127,6 +147,8 @@ internal static class Cli
               --dry-run             Print the execution plan without running it.
               --plugins <dir>      Folder of extension assemblies. Default: ./plugins next to the executable.
               --list                List the registered providers, backends and step handlers.
+              --verbose             Also log debug messages.
+              --log-file <path>     Also write every log event to a file as JSON lines.
               -h, --help            Show this help.
 
             Exit codes: 0 success, 1 pipeline failed, 2 usage or parse error, 130 cancelled.
@@ -145,6 +167,8 @@ internal static class Cli
         public bool DryRun { get; private set; }
         public bool ListExtensions { get; private set; }
         public bool ShowHelp { get; private set; }
+        public bool Verbose { get; private set; }
+        public string? LogFile { get; private set; }
         public Dictionary<string, string> Variables { get; } = new(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, string> Secrets { get; } = new(StringComparer.OrdinalIgnoreCase);
 
@@ -193,6 +217,12 @@ internal static class Cli
                         break;
                     case "--list":
                         options.ListExtensions = true;
+                        break;
+                    case "--verbose":
+                        options.Verbose = true;
+                        break;
+                    case "--log-file":
+                        options.LogFile = NextValue();
                         break;
                     default:
                         if (arg.StartsWith('-'))
