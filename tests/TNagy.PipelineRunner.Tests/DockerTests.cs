@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
 using TNagy.PipelineRunner.Catalog;
 using TNagy.PipelineRunner.Engine;
 using TNagy.PipelineRunner.Execution;
@@ -57,9 +57,10 @@ public sealed class DockerBackendTests
     /// (run, exec, rm) can be verified on machines without a Docker daemon.
     /// </summary>
     [TestMethod]
+    [SupportedOSPlatform("linux")]
     public async Task JobRunsThroughRunExecAndRemove()
     {
-        if (!RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+        if (!OperatingSystem.IsLinux())
             Assert.Inconclusive("The fake docker client is a POSIX shell script.");
 
         var folder = TestSupport.NewWorkspace();
