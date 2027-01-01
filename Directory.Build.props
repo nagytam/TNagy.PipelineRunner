@@ -1,0 +1,20 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- Version is 0.0.0.BuildNumber. CI passes the build number, e.g. -p:BuildNumber=$GITHUB_RUN_NUMBER -->
+    <BuildNumber Condition="'$(BuildNumber)' == ''">0</BuildNumber>
+    <Version>0.0.0.$(BuildNumber)</Version>
+    <Authors>Tamas Nagy</Authors>
+    <Copyright>Copyright (c) Tamas Nagy</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/nagytam/TNagy.PipelineRunner</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/nagytam/TNagy.PipelineRunner</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>
