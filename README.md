@@ -20,6 +20,21 @@ dotnet build TNagy.PipelineRunner.slnx
 dotnet test TNagy.PipelineRunner.slnx
 ```
 
+## NuGet packages
+
+The solution produces one package, `TNagy.PipelineRunner`, packed as a .NET tool with the command `pipeline-runner`.
+
+```bash
+dotnet pack src/TNagy.PipelineRunner -c Release -o artifacts/nuget -p:BuildNumber=<build number>
+```
+
+The version is `0.0.0.<BuildNumber>`. `BuildNumber` defaults to `0`, so pass your CI build number to get a distinct version. Install the tool from the local folder:
+
+```bash
+dotnet tool install --global --add-source artifacts/nuget TNagy.PipelineRunner --version 0.0.0.<build number>
+pipeline-runner examples/azure/azure-pipelines.yml --dry-run
+```
+
 ## Usage
 
 ```bash
