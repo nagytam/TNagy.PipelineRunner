@@ -115,7 +115,7 @@ internal static class Cli
         var configuration = new LoggerConfiguration()
             .MinimumLevel.Is(options.Verbose ? LogEventLevel.Debug : LogEventLevel.Information)
             .Enrich.FromLogContext()
-            .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {JobId} {StepName} {Message:lj}{NewLine}");
+            .WriteTo.Sink(new ConsoleLogSink());
         if (options.LogFile is not null)
             configuration.WriteTo.File(new JsonFormatter(), options.LogFile);
         return configuration.CreateLogger();

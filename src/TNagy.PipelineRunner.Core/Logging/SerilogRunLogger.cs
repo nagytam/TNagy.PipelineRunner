@@ -10,13 +10,16 @@ namespace TNagy.PipelineRunner.Logging;
 /// </summary>
 public sealed class SerilogRunLogger(ILogger logger) : IRunLogger
 {
+    // Script output is the highest-volume message, so its logger is created once instead of for every line.
+    private readonly ILogger _output = logger.ForContext("IsOutput", true);
+
     public void Info(string message) => logger.Information("{Message:l}", message);
 
     public void Warn(string message) => logger.Warning("{Message:l}", message);
 
     public void Error(string message) => logger.Error("{Message:l}", message);
 
-    public void Output(string line) => logger.ForContext("IsOutput", true).Information("    | {Line:l}", line);
+    public void Output(string line) => _output.Information("    | {Line:l}", line);
 
     public IDisposable BeginScope(IReadOnlyDictionary<string, object> properties)
     {
